@@ -1,0 +1,7 @@
+{% for task in tasks %}
+<tr class="{% if task.deadline < today and task.status != 'Completed' %}table-danger{% endif %}">
+    <td>{{ task.title }}</td>
+    <td>{{ task.deadline }}</td>
+    <td>{{ task.status }}</td>
+</tr>
+{% endfor %}

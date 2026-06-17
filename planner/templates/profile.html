@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Profile Info Card -->
+    <div class="col-lg-4" data-aos="fade-right">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4 text-center">
+                <div class="position-relative d-inline-block mb-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 120px; height: 120px;">
+                        <i class="bi bi-person fs-1 text-primary"></i>
+                    </div>
+                    <button class="btn btn-sm btn-white rounded-circle shadow-sm position-absolute bottom-0 end-0 border">
+                        <i class="bi bi-camera"></i>
+                    </button>
+                </div>
+                
+                <h3 class="fw-bold mb-1">{{ request.user.username }}</h3>
+                <p class="text-muted small mb-4">Member since {{ request.user.date_joined|date:"F Y" }}</p>
+
+                <div class="d-grid gap-2">
+                    <a href="{% url 'edit_profile' %}" class="btn btn-outline-primary rounded-pill">
+                        <i class="bi bi-pencil me-2"></i>Edit Profile
+                    </a>
+                    <a href="{% url 'dashboard' %}" class="btn btn-premium rounded-pill mt-2">
+                        Dashboard
+                    </a>
+                </div>
+
+                <div class="mt-4 pt-4 border-top text-start">
+                    <div class="mb-3">
+                        <label class="small text-muted d-block text-uppercase fw-bold ls-1 mb-1">Email</label>
+                        <span class="fw-semibold text-dark">{{ request.user.email|default:"Not provided" }}</span>
+                    </div>
+                    <div>
+                        <label class="small text-muted d-block text-uppercase fw-bold ls-1 mb-1">Last Active</label>
+                        <span class="fw-semibold text-dark">{{ request.user.last_login|date:"M d, Y H:i" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats & Analytics -->
+    <div class="col-lg-8" data-aos="fade-left">
+        <div class="row g-4">
+            <!-- Monthly Chart -->
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="fw-bold mb-0">Monthly Activity</h5>
+                            <i class="bi bi-bar-chart text-primary"></i>
+                        </div>
+                        <div style="height: 250px;">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lifetime Chart -->
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="fw-bold mb-0">Learning Journey</h5>
+                            <i class="bi bi-graph-up-arrow text-success"></i>
+                        </div>
+                        <div style="height: 250px;">
+                            <canvas id="lifetimeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    function formatTime(seconds) {
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        return hours > 0 ? `${hours} hr ${minutes} min` : `${minutes} min`;
+    }
+
+    // Monthly Bar Chart
+    new Chart(document.getElementById('monthlyChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: {{ labels|safe }},
+            datasets: [{
+                label: 'Study Time',
+                data: {{ data|safe }},
+                backgroundColor: '#cbd5e1',
+                hoverBackgroundColor: '#6366f1',
+                borderRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { 
+                    beginAtZero: true, 
+                    grid: { color: '#f1f5f9' },
+                    ticks: { 
+                        callback: function(value) {
+                            return Math.floor(value / 3600) + "h";
+                        }
+                    }
+                },
+                x: { grid: { display: false } }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: { 
+                        label: function(context) {
+                            return "Study Time: " + formatTime(context.raw);
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Lifetime Line Chart
+    const ctxLife = document.getElementById('lifetimeChart').getContext('2d');
+    const gradientLife = ctxLife.createLinearGradient(0, 0, 0, 250);
+    gradientLife.addColorStop(0, 'rgba(34, 197, 94, 0.1)');
+    gradientLife.addColorStop(1, 'rgba(34, 197, 94, 0)');
+
+    new Chart(ctxLife, {
+        type: 'line',
+        data: {
+            labels: {{ lifetime_labels|safe }},
+            datasets: [{
+                label: 'Monthly Study Time',
+                data: {{ lifetime_data|safe }},
+                borderColor: '#22c55e',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                backgroundColor: gradientLife,
+                pointBackgroundColor: '#22c55e'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { 
+                    beginAtZero: true, 
+                    grid: { color: '#f1f5f9' },
+                    ticks: { callback: v => Math.floor(v / 3600) + "h" }
+                },
+                x: { grid: { display: false } }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: { label: ctx => "Monthly: " + formatTime(ctx.raw) }
+                }
+            }
+        }
+    });
+});
+</script>
+
+<style>
+    .ls-1 { letter-spacing: 1px; }
+    .btn-white { background: white; border-color: #f1f5f9; }
+</style>
+{% endblock %}

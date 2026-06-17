@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-5" data-aos="zoom-in">
+        <div class="card border-0 shadow-lg p-3">
+            <div class="card-body">
+                <div class="text-center mb-5">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-person-plus fs-1 text-success"></i>
+                    </div>
+                    <h2 class="fw-bold">Create Account</h2>
+                    <p class="text-muted">Start your journey to organized learning</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="form-floating mb-3">
+                        <input type="text" name="username" class="form-control rounded-3" id="id_username" placeholder="Username" required>
+                        <label for="id_username">Username</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="email" name="email" class="form-control rounded-3" id="id_email" placeholder="name@example.com">
+                        <label for="id_email">Email address</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="password" name="password" class="form-control rounded-3" id="id_password" placeholder="Password" required>
+                        <label for="id_password">Password</label>
+                    </div>
+
+                    <div class="form-floating mb-4">
+                        <input type="password" name="confirm_password" class="form-control rounded-3" id="id_confirm_password" placeholder="Confirm Password" required>
+                        <label for="id_confirm_password">Confirm Password</label>
+                    </div>
+
+                    <button class="btn btn-premium w-100 py-3 shadow-sm mb-3">
+                        Get Started <i class="bi bi-rocket-takeoff ms-2"></i>
+                    </button>
+                </form>
+
+                <div class="text-center">
+                    <p class="mb-0 text-muted">
+                        Already have an account? 
+                        <a href="{% url 'login' %}" class="text-primary fw-semibold text-decoration-none">Login Here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .premium-text {
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-size: 1.5rem;
+    }
+    .form-control:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+</style>
+{% endblock %}
